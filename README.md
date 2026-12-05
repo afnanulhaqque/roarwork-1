@@ -56,7 +56,58 @@ The backend reads optional environment variables (or values in `backend\.env` wh
 | `SECRET_KEY` | Development-only key in `backend/app/core/config.py` | JWT signing key |
 | `ADMIN_EMAIL` | `info@theroarworks.com` | Notification recipient |
 
-Set a unique `SECRET_KEY` and secure credentials before deploying. Seeded local demo account details are defined in `backend/app/seed.py`; do not use demo credentials in production.
+Set a unique `SECRET_KEY` and secure credentials before deploying. The seeded account passwords can be set with environment variables; never use the local development defaults on a public server.
+
+## Deploy a demo on an Ubuntu VPS
+
+The Docker Compose setup runs the React site, FastAPI backend, PostgreSQL, Redis, and Caddy. Caddy provides HTTPS automatically once your domain points to the VPS. The demo content and three demo accounts are seeded on the first database startup.
+
+### 1. Prepare the VPS and DNS
+
+Use an Ubuntu VPS. Install Docker Engine and the Docker Compose plugin using [Docker's Ubuntu instructions](https://docs.docker.com/engine/install/ubuntu/), then confirm `sudo docker compose version` works. Create an `A` record for your domain (for example, `demo.example.com`) pointing to the VPS public IP. Allow inbound TCP ports `22`, `80`, and `443` in the VPS firewall/provider firewall.
+
+### 2. Get the code and configure secrets
+
+Clone this repository on the VPS, then enter its directory:
+
+```bash
+git clone YOUR_REPOSITORY_URL roarworks
+cd roarworks
+cp .env.example .env
+openssl rand -hex 32
+```
+
+Run `openssl rand -hex 32` separately for the PostgreSQL password, JWT secret, and each demo account password. Edit `.env` with `nano .env`: set `DOMAIN` to your real domain and replace every `CHANGE_ME_...` placeholder with its own generated value. Keep `.env` private and never commit it.
+
+### 3. Start the demo
+
+```bash
+sudo docker compose up -d --build
+sudo docker compose ps
+sudo docker compose logs -f backend
+```
+
+Open `https://YOUR_DOMAIN`. Caddy obtains and renews the TLS certificate automatically, provided DNS is correct and ports 80/443 are reachable. The site proxies `/api/*` to FastAPI; PostgreSQL data is kept in the `postgres_data` Docker volume.
+
+### 4. Sign in to the demo admin
+
+The seeded demo accounts are `admin@roarworks.com`, `manager@roarworks.com`, and `staff@roarworks.com`. Their passwords are the values you set in `.env` (`ADMIN_DEFAULT_PASSWORD`, `MANAGER_DEFAULT_PASSWORD`, and `STAFF_DEFAULT_PASSWORD`). Set these before the first start. The seed only creates these users if the admin account does not already exist, so changing the environment values later does not change existing passwords.
+
+For logs or a restart:
+
+```bash
+sudo docker compose logs -f
+sudo docker compose restart
+```
+
+For code updates, pull the new revision and rebuild:
+
+```bash
+git pull
+sudo docker compose up -d --build
+```
+
+Back up the PostgreSQL volume before any destructive maintenance. `docker compose down` stops the services but preserves the database volume; do not use `docker compose down -v` unless you intend to delete the demo database.
 
 ## Tests
 

@@ -2,6 +2,7 @@ import json
 from datetime import datetime, timezone
 from sqlalchemy import select
 from app.core.database import AsyncSessionLocal
+from app.core.config import settings
 from app.core.security import get_password_hash
 from app.models.organization import Organization
 from app.models.user import User
@@ -35,7 +36,7 @@ async def seed_initial_data():
         if not (await db.execute(admin_stmt)).scalar_one_or_none():
             admin = User(
                 email="admin@roarworks.com",
-                hashed_password=get_password_hash("Admin@Roarworks2026!"),
+                hashed_password=get_password_hash(settings.ADMIN_DEFAULT_PASSWORD),
                 full_name="Afnan Ul Haq",
                 phone="+923335557627",
                 role="super_admin",
@@ -44,7 +45,7 @@ async def seed_initial_data():
             )
             manager = User(
                 email="manager@roarworks.com",
-                hashed_password=get_password_hash("Manager@Roarworks2026!"),
+                hashed_password=get_password_hash(settings.MANAGER_DEFAULT_PASSWORD),
                 full_name="Sarah Khan",
                 phone="+923331112233",
                 role="workspace_manager",
@@ -53,7 +54,7 @@ async def seed_initial_data():
             )
             staff = User(
                 email="staff@roarworks.com",
-                hashed_password=get_password_hash("Staff@Roarworks2026!"),
+                hashed_password=get_password_hash(settings.STAFF_DEFAULT_PASSWORD),
                 full_name="Hamza Ali",
                 phone="+923334445566",
                 role="staff",

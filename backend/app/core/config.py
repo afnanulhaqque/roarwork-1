@@ -41,5 +41,7 @@ class Settings(BaseSettings):
     LINKEDIN_URL: str = "https://www.linkedin.com/company/theroarworks/"
     ADMIN_EMAIL: str = os.getenv("ADMIN_EMAIL", "info@theroarworks.com")
     ADMIN_DEFAULT_PASSWORD: str = os.getenv("ADMIN_DEFAULT_PASSWORD", "Admin@Roarworks2026!")
+    MANAGER_DEFAULT_PASSWORD: str = os.getenv("MANAGER_DEFAULT_PASSWORD", "Manager@Roarworks2026!")
+    STAFF_DEFAULT_PASSWORD: str = os.getenv("STAFF_DEFAULT_PASSWORD", "Staff@Roarworks2026!")
 
 settings = Settings()
